@@ -18,10 +18,10 @@ jobs:
         with:
           node-version: 20
 
-      - name: Setup Java 17
+      - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
-          java-version: 17
+          java-version: 21
           distribution: temurin
 
       - name: Setup Android SDK
@@ -37,14 +37,13 @@ jobs:
       - name: Prepare Web Assets
         run: |
           mkdir -p www
-          cp -r *.html *.css *.js assets img images fonts 2>/dev/null || true
-          find . -maxdepth 1 -type f \( -name "*.html" -o -name "*.css" -o -name "*.js" -o -name "*.json" -o -name "*.png" -o -name "*.jpg" -o -name "*.svg" \) -exec cp {} www/ \;
+          cp -r assets img images fonts 2>/dev/null || true
+          find . -maxdepth 1 -type f \( -name "*.html" -o -name "*.css" -o -name "*.js" -o -name "*.png" -o -name "*.jpg" -o -name "*.svg" \) -exec cp {} www/ \;
 
-      - name: Initialize Capacitor
+      - name: Configure Capacitor
         run: |
-          if [ ! -f capacitor.config.ts ] && [ ! -f capacitor.config.json ]; then
-            npx cap init MyApp com.mozzka.myapp --web-dir=www
-          fi
+          rm -f capacitor.config.ts capacitor.config.json
+          npx cap init MyApp com.mozzka.myapp --web-dir=www
 
       - name: Add Android platform
         run: |
@@ -56,8 +55,8 @@ jobs:
         run: npx cap sync android
 
       - name: Build Debug APK
-        working-directory: android
         run: |
+          cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
